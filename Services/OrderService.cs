@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EshopAPI.Services;
 
-public class OrderService
+public class OrderService : IOrderService
 {
     private readonly AppDbContext _context;
 
