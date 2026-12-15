@@ -19,6 +19,20 @@ public static class ProductMapper
             ProductCategory = product.ProductCategory,
         };
     }
+    
+    public static Product ToEntity(this CreateProductDto dto)
+    {
+        return new Product
+        {
+            Title = dto.Title,
+            Artist = dto.Artist,
+            Description = dto.Description,
+            Price = dto.Price,
+            Stock = dto.Stock,
+            ImageUrl = dto.ImageUrl,
+            ProductCategory = dto.ProductCategory,
+        };
+    }
 
     public static void UpdateEntity(this Product product, UpdateProductDto dto)
     {

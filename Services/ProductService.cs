@@ -1,4 +1,3 @@
-
 using EshopAPI.Data;
 using EshopAPI.DTOs;
 using EshopAPI.Mappers;
@@ -33,19 +32,11 @@ public class ProductService : IProductService
 
     public async Task<Product> CreateProductAsync(CreateProductDto productDto)
     {
-        var product = new Product
-        {
-            Title = productDto.Title,
-            Artist = productDto.Artist,
-            Description = productDto.Description,
-            Price = productDto.Price,
-            Stock = productDto.Stock,
-            ImageUrl = productDto.ImageUrl,
-            ProductCategory = productDto.ProductCategory
-        };
+        var product = productDto.ToEntity();
 
         _context.Products.Add(product);
         await _context.SaveChangesAsync();
+
         return product;
     }
 
