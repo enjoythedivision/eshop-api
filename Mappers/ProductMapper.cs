@@ -19,4 +19,14 @@ public static class ProductMapper
             ProductCategory = product.ProductCategory,
         };
     }
+
+    public static void UpdateEntity(this Product product, UpdateProductDto dto)
+    {
+        product.Title = dto.Title;
+        product.ImageUrl = dto.ImageUrl;
+        product.Artist = dto.Artist;
+        product.Description = dto.Description;
+        product.Price = dto.Price;
+        product.ProductCategory = dto.ProductCategory;
+    }
 }

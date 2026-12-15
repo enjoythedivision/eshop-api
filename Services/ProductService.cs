@@ -1,6 +1,7 @@
 
 using EshopAPI.Data;
 using EshopAPI.DTOs;
+using EshopAPI.Mappers;
 using EshopAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,21 +72,17 @@ public class ProductService : IProductService
         return updatedRows > 0;
     }
 
-    public async Task<Product?> UpdateProductAsync(int id, UpdateProductDto productDto)
+    public async Task<Product?> UpdateProductAsync(
+    int id, UpdateProductDto productDto)
     {
-        var productToEdit = await _context.Products.FindAsync(id);
+        var product = await _context.Products.FindAsync(id);
 
-        if (productToEdit is null) return null;
+        if (product is null) return null;
 
-        productToEdit.Title = productDto.Title;
-        productToEdit.ImageUrl = productDto.ImageUrl;
-        productToEdit.Artist = productDto.Artist;
-        productToEdit.Description = productDto.Description;
-        productToEdit.Price = productDto.Price;
-        productToEdit.ProductCategory = productDto.ProductCategory;
+        product.UpdateEntity(productDto);
 
         await _context.SaveChangesAsync();
 
-        return productToEdit;
+        return product;
     }
 }

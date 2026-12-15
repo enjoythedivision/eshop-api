@@ -3,6 +3,8 @@ using EshopAPI.Models;
 using EshopAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using EshopAPI.Mappers;
+
 namespace EshopAPI.Controllers
 {
     [Route("api/[controller]")]
@@ -20,7 +22,7 @@ namespace EshopAPI.Controllers
         public async Task<IActionResult> GetProducts()
         {
             var products = await _productService.GetProductsAsync();
-            return Ok(products);
+            return Ok(products.Select(p => p.ToResponseDto()).ToList());
         }
 
         [HttpGet("{id}")]
@@ -28,14 +30,14 @@ namespace EshopAPI.Controllers
         {
             var product = await _productService.GetProductByIdAsync(id);
             if (product is null) return NotFound("Product not found.");
-            return Ok(product);
+            return Ok(product.ToResponseDto());
         }
 
         [HttpGet("category/{category}")]
         public async Task<IActionResult> GetProductsByCategory(Product.Category category)
         {
             var products = await _productService.GetProductsByCategoryAsync(category);
-            return Ok(products);
+            return Ok(products.Select(p => p.ToResponseDto()).ToList());
         }
 
         [Authorize(Roles = "Admin")]
@@ -43,7 +45,7 @@ namespace EshopAPI.Controllers
         public async Task<IActionResult> CreateProduct(CreateProductDto productDto)
         {
             var product = await _productService.CreateProductAsync(productDto);
-            return CreatedAtAction(nameof(GetProductById), new { id = product.Id }, product);
+            return CreatedAtAction(nameof(GetProductById), new { id = product.Id }, product.ToResponseDto());
         }
 
         [Authorize(Roles = "Admin")]
@@ -52,7 +54,7 @@ namespace EshopAPI.Controllers
         {
             var product = await _productService.UpdateProductAsync(id, productDto);
             if (product is null) return NotFound("Product not found.");
-            return Ok(product);
+            return Ok(product.ToResponseDto());
         }
 
         [Authorize(Roles = "Admin")]
