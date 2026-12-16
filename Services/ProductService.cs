@@ -1,78 +1,62 @@
-using EshopAPI.Data;
 using EshopAPI.DTOs;
 using EshopAPI.Mappers;
 using EshopAPI.Models;
-using Microsoft.EntityFrameworkCore;
+using EshopAPI.Repositories;
 
 namespace EshopAPI.Services;
 
 public class ProductService : IProductService
 {
-    private readonly AppDbContext _context;
+    private readonly IProductRepository _repository;
 
-    public ProductService(AppDbContext context)
+    public ProductService(IProductRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     public async Task<List<Product>> GetProductsAsync()
     {
-        return await _context.Products.ToListAsync();
+        return await _repository.GetProductsAsync();
     }
 
     public async Task<Product?> GetProductByIdAsync(int id)
     {
-        return await _context.Products.FindAsync(id);
+        return await _repository.GetProductByIdAsync(id);
     }
 
     public async Task<List<Product>> GetProductsByCategoryAsync(Product.Category category)
     {
-        return await _context.Products.Where(p => p.ProductCategory == category).ToListAsync();
+        return await _repository.GetProductsByCategoryAsync(category);
     }
 
     public async Task<Product> CreateProductAsync(CreateProductDto productDto)
     {
         var product = productDto.ToEntity();
-
-        _context.Products.Add(product);
-        await _context.SaveChangesAsync();
-
+        await _repository.CreateProductAsync(product);
         return product;
     }
 
     public async Task<bool> DeleteProductAsync(int id)
     {
-        var productToDelete = await _context.Products.FindAsync(id);
-
-        if (productToDelete is null) return false;
-
-        _context.Products.Remove(productToDelete);
-        await _context.SaveChangesAsync();
-        return true;
+        return await _repository.DeleteProductAsync(id);
     }
 
     public async Task<bool> RestockProductAsync(int id, int quantity)
     {
         if (quantity <= 0) return false;
-
-        var updatedRows = await _context.Products.Where(p => p.Id == id)
-            .ExecuteUpdateAsync(update => update.SetProperty(
-                p => p.Stock,
-                p => p.Stock + quantity));
-
-        return updatedRows > 0;
+        return await _repository.RestockProductAsync(id, quantity);
     }
 
     public async Task<Product?> UpdateProductAsync(
     int id, UpdateProductDto productDto)
     {
-        var product = await _context.Products.FindAsync(id);
+        var product = await _repository.GetProductByIdAsync(id);
 
         if (product is null) return null;
 
         product.UpdateEntity(productDto);
 
-        await _context.SaveChangesAsync();
+        await _repository.SaveChangesAsync();
 
         return product;
     }
