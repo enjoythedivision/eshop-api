@@ -1,33 +1,32 @@
 using EshopAPI.Data;
 using EshopAPI.DTOs;
 using EshopAPI.Models;
+using EshopAPI.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace EshopAPI.Services;
 
 public class OrderService : IOrderService
 {
+    private readonly IOrderRepository _repository;
+    private readonly IProductRepository _productRepository;
     private readonly AppDbContext _context;
 
-    public OrderService(AppDbContext context)
+    public OrderService(IOrderRepository repository, IProductRepository productRepository, AppDbContext context)
     {
+        _repository = repository;
+        _productRepository = productRepository;
         _context = context;
     }
 
     public async Task<List<Order>> GetOrdersAsync(string userId, bool isAdmin)
     {
-        return await _context.Orders
-            .Where(o => isAdmin || o.UserId == userId)
-            .Include(o => o.OrderItems)
-            .ToListAsync();
+        return await _repository.GetOrdersAsync(userId, isAdmin);
     }
 
     public async Task<Order?> GetOrderByIdAsync(int id, string userId, bool isAdmin)
     {
-        return await _context.Orders
-            .Where(o => isAdmin || o.UserId == userId)
-            .Include(o => o.OrderItems)
-            .FirstOrDefaultAsync(o => o.Id == id);
+        return await _repository.GetOrderByIdAsync(id, userId, isAdmin);
     }
 
     public async Task<(Order? Order, string? Error, bool ProductNotFound)> CreateOrderAsync(
@@ -45,9 +44,7 @@ public class OrderService : IOrderService
 
         foreach (var orderItem in orderDto.Items)
         {
-            var product = await _context.Products
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == orderItem.ProductId);
+            var product = await _productRepository.GetProductByIdAsync(orderItem.ProductId);
 
             if (product is null)
             {
@@ -57,14 +54,10 @@ public class OrderService : IOrderService
                     ProductNotFound: true);
             }
 
-            var updatedRows = await _context.Products
-                .Where(p => p.Id == orderItem.ProductId &&
-                            p.Stock >= orderItem.Quantity)
-                .ExecuteUpdateAsync(update => update.SetProperty(
-                    p => p.Stock,
-                    p => p.Stock - orderItem.Quantity));
+            var stockUpdated = await _productRepository.DecreaseStockAsync(
+                orderItem.ProductId, orderItem.Quantity);
 
-            if (updatedRows == 0)
+            if (!stockUpdated)
             {
                 return (
                     Order: null,
@@ -83,8 +76,7 @@ public class OrderService : IOrderService
 
         order.TotalAmount = order.OrderItems.Sum(item => item.Quantity * item.UnitPrice);
 
-        _context.Orders.Add(order);
-        await _context.SaveChangesAsync();
+        await _repository.CreateOrderAsync(order);
 
         await transaction.CommitAsync();
 
@@ -93,11 +85,6 @@ public class OrderService : IOrderService
 
     public async Task<bool> DeleteOrderAsync(int id)
     {
-        var order = await _context.Orders.FindAsync(id);
-        if (order is null) return false;
-
-        _context.Orders.Remove(order);
-        await _context.SaveChangesAsync();
-        return true;
+       return await _repository.DeleteOrderAsync(id);
     }
 }

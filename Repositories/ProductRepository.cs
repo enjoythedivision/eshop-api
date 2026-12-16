@@ -52,6 +52,17 @@ public class ProductRepository : IProductRepository
         return updatedRows > 0;
     }
 
+
+    public async Task<bool> DecreaseStockAsync(int id, int quantity)
+    {
+        var updatedRows = await _context.Products.Where(p => p.Id == id && p.Stock >= quantity)
+            .ExecuteUpdateAsync(update => update.SetProperty(
+                p => p.Stock,
+                p => p.Stock - quantity));
+
+        return updatedRows > 0;
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();

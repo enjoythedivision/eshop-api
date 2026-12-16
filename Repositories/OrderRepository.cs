@@ -14,7 +14,8 @@ public class OrderRepository : IOrderRepository
 
     public async Task CreateOrderAsync(Order order)
     {
-        throw new NotImplementedException();
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<bool> DeleteOrderAsync(int id)

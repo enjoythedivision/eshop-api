@@ -11,5 +11,6 @@ public interface IProductRepository
     public Task CreateProductAsync(Product product);
     public Task<bool> DeleteProductAsync(int id);
     public Task<bool> RestockProductAsync(int id, int quantity);
+    Task<bool> DecreaseStockAsync(int id, int quantity);
     public Task SaveChangesAsync();
 }

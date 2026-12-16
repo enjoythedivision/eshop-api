@@ -13,4 +13,5 @@ public interface IProductService
     Task<Product?> UpdateProductAsync(int id, UpdateProductDto productDto);
     Task<bool> DeleteProductAsync(int id);
     Task<bool> RestockProductAsync(int id, int quantity);
+
 }
