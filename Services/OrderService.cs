@@ -74,7 +74,7 @@ public class OrderService : IOrderService
             });
         }
 
-        order.TotalAmount = order.OrderItems.Sum(item => item.Quantity * item.UnitPrice);
+        order.TotalAmount = order.OrderItems.Sum(item => item.Subtotal);
 
         await _repository.CreateOrderAsync(order);
 
