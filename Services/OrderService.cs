@@ -9,25 +9,25 @@ namespace EshopAPI.Services;
 
 public class OrderService : IOrderService
 {
-    private readonly IOrderRepository _repository;
+    private readonly IOrderRepository _orderRepository;
     private readonly IProductRepository _productRepository;
     private readonly AppDbContext _context;
 
-    public OrderService(IOrderRepository repository, IProductRepository productRepository, AppDbContext context)
+    public OrderService(IOrderRepository orderRepository, IProductRepository productRepository, AppDbContext context)
     {
-        _repository = repository;
+        _orderRepository = orderRepository;
         _productRepository = productRepository;
         _context = context;
     }
 
     public async Task<List<Order>> GetOrdersAsync(string userId, bool isAdmin)
     {
-        return await _repository.GetOrdersAsync(userId, isAdmin);
+        return await _orderRepository.GetOrdersAsync(userId, isAdmin);
     }
 
     public async Task<Order?> GetOrderByIdAsync(int id, string userId, bool isAdmin)
     {
-        return await _repository.GetOrderByIdAsync(id, userId, isAdmin);
+        return await _orderRepository.GetOrderByIdAsync(id, userId, isAdmin);
     }
 
     public async Task<(Order? Order, string? Error, bool ProductNotFound)> CreateOrderAsync(
@@ -65,7 +65,7 @@ public class OrderService : IOrderService
 
         order.TotalAmount = order.OrderItems.Sum(item => item.Subtotal);
 
-        await _repository.CreateOrderAsync(order);
+        await _orderRepository.CreateOrderAsync(order);
 
         await transaction.CommitAsync();
 
@@ -74,6 +74,6 @@ public class OrderService : IOrderService
 
     public async Task<bool> DeleteOrderAsync(int id)
     {
-       return await _repository.DeleteOrderAsync(id);
+       return await _orderRepository.DeleteOrderAsync(id);
     }
 }

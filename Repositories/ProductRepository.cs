@@ -42,7 +42,7 @@ public class ProductRepository : IProductRepository
         return await _context.Products.Where(p => p.ProductCategory == category).AsNoTracking().ToListAsync();
     }
 
-    public async Task<bool> RestockProductAsync(int id, int quantity)
+    public async Task<bool> IncreaseStockAsync(int id, int quantity)
     {
         var updatedRows = await _context.Products.Where(p => p.Id == id)
             .ExecuteUpdateAsync(update => update.SetProperty(
