@@ -1,5 +1,6 @@
 using EshopAPI.Data;
 using EshopAPI.DTOs;
+using EshopAPI.Mappers;
 using EshopAPI.Models;
 using EshopAPI.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -34,13 +35,7 @@ public class OrderService : IOrderService
     {
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        var order = new Order
-        {
-            CustomerName = orderDto.CustomerName,
-            Email = orderDto.Email,
-            ShippingAddress = orderDto.ShippingAddress,
-            UserId = userId,
-        };
+        var order = orderDto.ToEntity(userId);
 
         foreach (var orderItem in orderDto.Items)
         {
@@ -65,13 +60,7 @@ public class OrderService : IOrderService
                     ProductNotFound: false);
             }
 
-            order.OrderItems.Add(new OrderItem
-            {
-                ProductTitle = product.Title,
-                ProductArtist = product.Artist,
-                Quantity = orderItem.Quantity,
-                UnitPrice = product.Price
-            });
+            order.OrderItems.Add(product.ToOrderItem(orderItem.Quantity));
         }
 
         order.TotalAmount = order.OrderItems.Sum(item => item.Subtotal);

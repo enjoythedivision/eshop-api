@@ -24,4 +24,26 @@ public static class OrderMapper
             }).ToList()
         };
     }
+
+    public static Order ToEntity(this CreateOrderDto dto, string? userId)
+    {
+        return new Order
+        {
+            CustomerName = dto.CustomerName,
+            Email = dto.Email,
+            ShippingAddress = dto.ShippingAddress,
+            UserId = userId
+        };
+    }
+
+    public static OrderItem ToOrderItem(this Product product, int quantity)
+    {
+        return new OrderItem
+        {
+            ProductTitle = product.Title,
+            ProductArtist = product.Artist,
+            Quantity = quantity,
+            UnitPrice = product.Price
+        };
+    }
 }
